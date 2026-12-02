@@ -13,6 +13,8 @@ All logic is in `scripts/slm.py`, which uses plain Python 3 and openpyxl. **Run 
 ## When to use
 The user has a Fortinet asset/products export (.xlsx) and asks to find serials with mismatched license expirations or odd/outlier licenses, or runs /serial-license-mismatch.
 
+**Live Excel (workbook open in the Excel add-in, no file on disk):** the script needs a file. Ask the user to save or upload the export. If they can't, follow the instruction-only procedure in `legacy/SKILL.v1.md` from this repo (https://raw.githubusercontent.com/jclark1978/serial-license-mismatch/main/legacy/SKILL.v1.md).
+
 ## Data handling
 Asset exports contain customer serial numbers. Process them on the user's machine or in the agent's own sandbox only.
 - The script's stdout holds counts only, never serial numbers. Do not print or read the table rows into the conversation.
@@ -34,7 +36,7 @@ Asset exports contain customer serial numbers. Process them on the user's machin
    | status (exit code) | Do this |
    |---|---|
    | `ok` (0) | Go to step 4. |
-   | `serial_only` (3) | Ask the user this yes/no question, using these exact words: *"The license file you uploaded does not include per-serial license entitlements. This could result in incorrect expiration dates or missing entitlements. Do you wish to continue? (Yes/No)"* If Yes, run again with `--serial-only`. If No, stop and say in one line that the full per-license export is needed for the off-cycle check. |
+   | `serial_only` (3) | Ask the user this yes/no question (a Yes/No choice tool such as AskUserQuestion where available), using these exact words: *"The license file you uploaded does not include per-serial license entitlements. This could result in incorrect expiration dates or missing entitlements. Do you wish to continue? (Yes/No)"* If Yes, run again with `--serial-only`. If No, stop and say in one line that the full per-license export is needed for the off-cycle check. |
    | `sheet_exists` (4) | Ask whether to replace the existing Asset Summary sheet. If Yes, run again with `--replace`. |
    | `missing_headers` (2) | Tell the user the file is not a recognised Fortinet asset export and list `missing`. |
    | `verify_failed` (5) | Report `problems` and do not deliver the file. |
