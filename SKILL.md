@@ -1,6 +1,9 @@
 ---
 name: serial-license-mismatch
 description: Use when the user has a Fortinet asset or products export (.xlsx) and asks to find serials with mismatched license expiration dates, odd or outlier licenses, an asset count with lifecycle dates, or a renewal schedule, or runs /serial-license-mismatch. Builds an Asset Summary sheet with the unique-serial Asset Report, Asset Count, Renewal Schedule and Licenses Expiring Off-Cycle.
+ftnt-ai-agent:
+  format: 3
+  autoLoad: true
 ---
 
 # Serial License Mismatch
@@ -22,9 +25,9 @@ Asset exports contain customer serial numbers. Process them on the user's machin
 
 ## Steps
 1. **Ask for the customer name** before you open the file. Ask in plain text, as the only question in the message: "What is the customer name for this file?" Wait for the answer. If the user already gave the name in the request, use it and do not ask again. Do not guess it from the file.
-2. **Get and run the script in ONE shell command.** Run it from a working folder that does not hold the export. Fill in the four `<...>` values and change nothing else. It uses `scripts/slm.py` next to this file if it is there. Otherwise it reuses `./slm.py`, or downloads that file once if it is missing. It installs openpyxl only if it is missing.
+2. **Get and run the script in ONE shell command.** Use exactly one shell call for this step: do not check for the script or for openpyxl in separate calls first, and **do not search the disk for the skill folder**. Run it from the session's working folder. Fill in the `<...>` values and change nothing else. If you don't know this skill's folder, leave that placeholder as it is; the command then finds the script on its own. It looks in this order: `scripts/slm.py` in this skill's folder, then FortiAgent's active copy of this skill, then `./slm.py`, and it downloads the script from GitHub only if none of those exist. It installs openpyxl only if it is missing.
    ```
-   S="<this skill's folder>/scripts/slm.py"; [ -f "$S" ] || { S=./slm.py; [ -f "$S" ] || curl -fsSL -o "$S" https://raw.githubusercontent.com/jclark1978/serial-license-mismatch/main/scripts/slm.py; }; python3 -c "import openpyxl" 2>/dev/null || pip install -q openpyxl || pip install -q --break-system-packages openpyxl; python3 "$S" "<source.xlsx>" --customer "<name>" --out-dir "<output folder>"
+   S="<this skill's folder>/scripts/slm.py"; [ -f "$S" ] || S="$(python3 -c 'import json,os;h=os.path.expanduser("~/Library/Application Support/ftnt-ai-agent-harness/user-skills");g=json.load(open(h+"/active.json"))["skills"]["serial-license-mismatch"]["generationId"];print(os.path.join(h,"generations","serial-license-mismatch",g,"scripts","slm.py"))' 2>/dev/null)"; [ -f "$S" ] || { S=./slm.py; [ -f "$S" ] || curl -fsSL -o "$S" https://raw.githubusercontent.com/jclark1978/serial-license-mismatch/main/scripts/slm.py; }; python3 -c "import openpyxl" 2>/dev/null || pip install -q openpyxl || pip install -q --break-system-packages openpyxl; python3 "$S" "<source.xlsx>" --customer "<name>" --out-dir .
    ```
    It prints one JSON object. Act on `status`:
 
@@ -36,7 +39,7 @@ Asset exports contain customer serial numbers. Process them on the user's machin
    | `missing_headers` (2) | Tell the user the file is not a recognised Fortinet asset export and list `missing`. |
    | `verify_failed` (5) | Report `problems` and do not deliver the file. |
 
-3. **Deliver** the workbook at `output` and reply in 2 to 3 lines from the JSON:
+3. **Deliver** the workbook. `output` in the JSON is already an absolute path in the session's working folder, so do not copy or move the file and do not run `pwd`. Give it as a clickable markdown link, `[<file name>](<output>)`, followed by the same path in backticks. Then reply in 2 to 3 lines from the JSON, with no em dashes:
    - Full export: `mismatch_serials` of `unique_serials` serials have mismatched license dates, `odd_licenses` odd licenses, broken down by `odd_by_support_type` and `odd_by_model`. List `models_without_lifecycle` (date cells left blank) and give `lifecycle_feed_date`.
    - Serial-only: `unique_serials`, `top_renewal_quarters`, `models_without_lifecycle`, and one line saying the off-cycle check was skipped because the file has no per-serial license entitlements.
    - If `lifecycle_status` is not `ok`, say the lifecycle dates could not be fetched and the Asset Count date columns are empty.

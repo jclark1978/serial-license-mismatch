@@ -355,7 +355,7 @@ def main():
     title = f'{fname}  |  Pull date: {pull:%m/%d/%Y}'
     info = build(wb, src_ws, serials, outliers, LC, title, serial_only)
     os.makedirs(a.out_dir, exist_ok=True)
-    path = os.path.join(a.out_dir, fname)
+    path = os.path.abspath(os.path.join(a.out_dir, fname))
     wb.save(path)
 
     problems = verify(path, info, serial_only)
