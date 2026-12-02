@@ -1,6 +1,6 @@
 ---
 name: serial-license-mismatch
-description: From a Fortinet customer asset export, build an Asset Summary sheet: unique-serial Asset Report, Asset Count with lifecycle dates, Renewal Schedule, and the licenses expiring off-cycle from the rest of their serial.
+description: Use when the user has a Fortinet asset or products export (.xlsx) and asks to find serials with mismatched license expiration dates, odd or outlier licenses, an asset count with lifecycle dates, or a renewal schedule, or runs /serial-license-mismatch. Builds an Asset Summary sheet with the unique-serial Asset Report, Asset Count, Renewal Schedule and Licenses Expiring Off-Cycle.
 ---
 
 # Serial License Mismatch
