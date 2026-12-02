@@ -27,7 +27,7 @@ Asset exports contain customer serial numbers. Process them on the user's machin
    Then install openpyxl if it is missing (`pip install openpyxl`).
 3. **Run the script:**
    ```
-   python3 slm.py "<source.xlsx>" --customer "<name>" --out-dir "<output folder>"
+   python3 <path to slm.py> "<source.xlsx>" --customer "<name>" --out-dir "<output folder>"
    ```
    It prints one JSON object. Act on `status`:
 
