@@ -22,26 +22,21 @@ Asset exports contain customer serial numbers. Process them on the user's machin
 
 ## Steps
 1. **Ask for the customer name** before you open the file. Ask in plain text, as the only question in the message: "What is the customer name for this file?" Wait for the answer. If the user already gave the name in the request, use it and do not ask again. Do not guess it from the file.
-2. **Get the script.** Use `scripts/slm.py` next to this file. If it isn't there (for example, the platform stores only SKILL.md), download it to a working folder that does not hold the export:
+2. **Get and run the script in ONE shell command.** Run it from a working folder that does not hold the export. Fill in the four `<...>` values and change nothing else. It uses `scripts/slm.py` next to this file if it is there. Otherwise it reuses `./slm.py`, or downloads that file once if it is missing. It installs openpyxl only if it is missing.
    ```
-   curl -fsSL -o slm.py https://raw.githubusercontent.com/jclark1978/serial-license-mismatch/main/scripts/slm.py
-   ```
-   Then install openpyxl if it is missing (`pip install openpyxl`).
-3. **Run the script:**
-   ```
-   python3 <path to slm.py> "<source.xlsx>" --customer "<name>" --out-dir "<output folder>"
+   S="<this skill's folder>/scripts/slm.py"; [ -f "$S" ] || { S=./slm.py; [ -f "$S" ] || curl -fsSL -o "$S" https://raw.githubusercontent.com/jclark1978/serial-license-mismatch/main/scripts/slm.py; }; python3 -c "import openpyxl" 2>/dev/null || pip install -q openpyxl || pip install -q --break-system-packages openpyxl; python3 "$S" "<source.xlsx>" --customer "<name>" --out-dir "<output folder>"
    ```
    It prints one JSON object. Act on `status`:
 
    | status (exit code) | Do this |
    |---|---|
-   | `ok` (0) | Go to step 4. |
-   | `serial_only` (3) | Ask the user this yes/no question (a Yes/No choice tool such as AskUserQuestion where available), using these exact words: *"The license file you uploaded does not include per-serial license entitlements. This could result in incorrect expiration dates or missing entitlements. Do you wish to continue? (Yes/No)"* If Yes, run again with `--serial-only`. If No, stop and say in one line that the full per-license export is needed for the off-cycle check. |
-   | `sheet_exists` (4) | Ask whether to replace the existing Asset Summary sheet. If Yes, run again with `--replace`. |
+   | `ok` (0) | Go to step 3. |
+   | `serial_only` (3) | Ask the user this yes/no question (a Yes/No choice tool such as AskUserQuestion where available), using these exact words: *"The license file you uploaded does not include per-serial license entitlements. This could result in incorrect expiration dates or missing entitlements. Do you wish to continue? (Yes/No)"* If Yes, run the same command again with `--serial-only` added. If No, stop and say in one line that the full per-license export is needed for the off-cycle check. |
+   | `sheet_exists` (4) | Ask whether to replace the existing Asset Summary sheet. If Yes, run the same command again with `--replace` added. |
    | `missing_headers` (2) | Tell the user the file is not a recognised Fortinet asset export and list `missing`. |
    | `verify_failed` (5) | Report `problems` and do not deliver the file. |
 
-4. **Deliver** the workbook at `output` and reply in 2 to 3 lines from the JSON:
+3. **Deliver** the workbook at `output` and reply in 2 to 3 lines from the JSON:
    - Full export: `mismatch_serials` of `unique_serials` serials have mismatched license dates, `odd_licenses` odd licenses, broken down by `odd_by_support_type` and `odd_by_model`. List `models_without_lifecycle` (date cells left blank) and give `lifecycle_feed_date`.
    - Serial-only: `unique_serials`, `top_renewal_quarters`, `models_without_lifecycle`, and one line saying the off-cycle check was skipped because the file has no per-serial license entitlements.
    - If `lifecycle_status` is not `ok`, say the lifecycle dates could not be fetched and the Asset Count date columns are empty.
