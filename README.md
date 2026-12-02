@@ -37,3 +37,6 @@ python3 tests/make_fixture.py /tmp/fx
 python3 scripts/slm.py /tmp/fx/fixture_full_products_1_5_2026.xlsx --customer Test --out-dir /tmp/fx --no-lifecycle
 ```
 The fixtures use synthetic serials only.
+
+## Rollback
+`legacy/SKILL.v1.md` is the original instruction-only version of the skill. In it, the agent wrote its own code on every run. The real-customer example section was removed. To revert, restore it as the skill's SKILL.md.
