@@ -4,5 +4,5 @@ set -e
 cd "$(dirname "$0")"
 mkdir -p dist
 tar -czf dist/serial-license-mismatch.tgz --transform 's,^,serial-license-mismatch/,' \
-  SKILL.md README.md scripts/slm.py tests/make_fixture.py
+  SKILL.md README.md scripts/slm.py tests/make_fixture.py legacy/SKILL.v1.md
 echo "dist/serial-license-mismatch.tgz"

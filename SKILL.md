@@ -39,7 +39,7 @@ Asset exports contain customer serial numbers. Process them on the user's machin
    | `missing_headers` (2) | Tell the user the file is not a recognised Fortinet asset export and list `missing`. |
    | `verify_failed` (5) | Report `problems` and do not deliver the file. |
 
-3. **Deliver** the workbook. `output` in the JSON is already an absolute path in the session's working folder, so do not copy or move the file and do not run `pwd`. Give it as a clickable markdown link, `[<file name>](<output>)`, followed by the same path in backticks. Then reply in 2 to 3 lines from the JSON, with no em dashes:
+3. **Deliver** the workbook. The `output` value in the JSON is already an absolute path in the session's working folder, so do not copy or move the file and do not run `pwd`. Give the user the file in the way your platform lets them open it with one click: attach or send it if you can, otherwise give a markdown link whose target is the absolute `output` path, followed by the same path in backticks. Then reply in 2 to 3 lines from the JSON, with no em dashes:
    - Full export: `mismatch_serials` of `unique_serials` serials have mismatched license dates, `odd_licenses` odd licenses, broken down by `odd_by_support_type` and `odd_by_model`. List `models_without_lifecycle` (date cells left blank) and give `lifecycle_feed_date`.
    - Serial-only: `unique_serials`, `top_renewal_quarters`, `models_without_lifecycle`, and one line saying the off-cycle check was skipped because the file has no per-serial license entitlements.
    - If `lifecycle_status` is not `ok`, say the lifecycle dates could not be fetched and the Asset Count date columns are empty.
